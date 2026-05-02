@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Production Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="header-left">
+            <span class="header-tag">LIVE</span>
+            <h2>Production Dashboard</h2>
+        </div>
+        <div class="header-right">
+            <span class="header-date">02 May 2026</span>
+            <span class="header-time" id="clock">--:--:--</span>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- KPI Row -->
+        <div class="kpi-row">
+            <div class="kpi-card">
+                <div class="kpi-icon">📦</div>
+                <h4>Total Production</h4>
+                <p class="kpi-value">500</p>
+                <small>units produced today</small>
+                <div class="kpi-bar">
+                    <div class="kpi-bar-fill" style="width: 83%"></div>
+                </div>
+            </div>
+            <div class="kpi-card highlight">
+                <div class="kpi-icon">🎯</div>
+                <h4>Target vs Actual</h4>
+                <p class="kpi-value">600 <span class="kpi-sep">/</span> 500</p>
+                <small>83% of target reached</small>
+                <div class="kpi-bar">
+                    <div class="kpi-bar-fill orange" style="width: 83%"></div>
+                </div>
+            </div>
+            <div class="kpi-card danger">
+                <div class="kpi-icon">⚠️</div>
+                <h4>Defects</h4>
+                <p class="kpi-value">25</p>
+                <small>5% defect rate</small>
+                <div class="kpi-bar">
+                    <div class="kpi-bar-fill red" style="width: 5%"></div>
+                </div>
+            </div>
+            <div class="kpi-card success">
+                <div class="kpi-icon">✅</div>
+                <h4>Good Units</h4>
+                <p class="kpi-value">475</p>
+                <small>95% pass rate</small>
+                <div class="kpi-bar">
+                    <div class="kpi-bar-fill green" style="width: 95%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="chart-row">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Machine-wise Production</h3>
+                    <span class="badge">Today</span>
+                </div>
+                <div class="chart-area">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h3>Defect Distribution</h3>
+                    <span class="badge">Today</span>
+                </div>
+                <div class="chart-area">
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="card table-card">
+            <div class="card-header">
+                <h3>Daily Production Details</h3>
+                <span class="badge">2 machines</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Machine</th>
+                        <th>Output</th>
+                        <th>Defects</th>
+                        <th>Defect Rate</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="machine-id">M1</span></td>
+                        <td>200</td>
+                        <td>10</td>
+                        <td>
+                            <div class="rate-bar-wrap">
+                                <div class="rate-bar ok-bar" style="width: 5%"></div>
+                                <span>5%</span>
+                            </div>
+                        </td>
+                        <td><span class="status-pill ok">Normal</span></td>
+                    </tr>
+                    <tr>
+                        <td><span class="machine-id">M2</span></td>
+                        <td>300</td>
+                        <td>15</td>
+                        <td>
+                            <div class="rate-bar-wrap">
+                                <div class="rate-bar bad-bar" style="width: 5%"></div>
+                                <span>5%</span>
+                            </div>
+                        </td>
+                        <td><span class="status-pill bad">High</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Alert -->
+        <div class="alert">
+            <span class="alert-icon">⚠</span>
+            <span>Production is below target by <strong>100 units</strong>. Check machine efficiency.</span>
+        </div>
+
+    </div>
+
+    <footer class="footer">
+        <span>Last updated: <strong>2:30 PM</strong></span>
+        <span>Shift: <strong>Morning</strong></span>
+        <span>Line: <strong>A</strong></span>
+    </footer>
+
+    <script>
+        // Live clock
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent = now.toLocaleTimeString();
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // Bar Chart
+        const barCtx = document.getElementById('barChart').getContext('2d');
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: ['M1', 'M2'],
+                datasets: [
+                    {
+                        label: 'Output',
+                        data: [200, 300],
+                        backgroundColor: ['#3b82f6', '#0ea5e9'],
+                        borderRadius: 6,
+                        borderWidth: 0
+                    },
+                    {
+                        label: 'Target',
+                        data: [300, 300],
+                        backgroundColor: ['rgba(100,116,139,0.2)', 'rgba(100,116,139,0.2)'],
+                        borderRadius: 6,
+                        borderWidth: 1,
+                        borderColor: ['#94a3b8', '#94a3b8']
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top', labels: { font: { family: 'IBM Plex Sans' } } }
+                },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Pie Chart
+        const pieCtx = document.getElementById('pieChart').getContext('2d');
+        new Chart(pieCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Defects', 'Good Units'],
+                datasets: [{
+                    data: [25, 475],
+                    backgroundColor: ['#ef4444', '#22c55e'],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '65%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { font: { family: 'IBM Plex Sans' }, padding: 16 } }
+                }
+            }
+        });
+    </script>
+
+</body>
+
+</html>
